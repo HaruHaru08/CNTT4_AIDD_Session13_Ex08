@@ -1,0 +1,30 @@
+=== 1. npm test trước khi sửa (Commit 1: fdce92d) ===
+not ok 5 - detects conflicts on later weeks of a weekly recurring booking and skips them only when confirmed
+  error: Expected values to be strictly equal:
+    201 !== 409
+# tests 28
+# suites 3
+# pass 27
+# fail 1
+
+=== 2. npm test sau khi sửa (Commit 2: 0332bb4) ===
+# tests 28
+# suites 3
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+
+=== 3. git log --oneline -n 3 ===
+0332bb4 fix: check candidateDate instead of start date for weekly recurring conflicts
+fdce92d test: add failing test for recurring booking conflict on later week
+271c12a chore: initial baseline
+
+=== 4. node scripts/find-overlaps.js sau khi sửa ===
+┌─────────┬─────────┬──────────┬────────┬──────────────┬───────────────┬───────────────┐
+│ (index) │ firstId │ secondId │ roomId │ date         │ firstSlot     │ secondSlot    │
+├─────────┼─────────┼──────────┼────────┼──────────────┼───────────────┼───────────────┤
+│ 0       │ 4       │ 6        │ 1      │ '2027-03-29' │ '09:00-10:00' │ '09:00-10:00' │
+└─────────┴─────────┴──────────┴────────┴──────────────┴───────────────┴───────────────┘
+1 overlapping pair(s)

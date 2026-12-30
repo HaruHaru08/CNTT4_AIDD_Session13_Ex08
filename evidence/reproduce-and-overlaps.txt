@@ -1,0 +1,25 @@
+=== 1. Tái hiện sự cố theo docs/incident.md qua http://localhost:5190/api/bookings ===
+Step 1 (single 29/03): 201 { ok: true }
+Step 2 (weekly from 22/03): 201 {
+  ok: true,
+  createdCount: 4,
+  seriesId: '81ce7a87-a64d-46c0-9fd1-95250708b55f',
+  dates: [ '2027-03-22', '2027-03-29', '2027-04-05', '2027-04-12' ]
+}
+
+=== 2. Kết quả node scripts/find-overlaps.js ===
+┌─────────┬─────────┬──────────┬────────┬──────────────┬───────────────┬───────────────┐
+│ (index) │ firstId │ secondId │ roomId │ date         │ firstSlot     │ secondSlot    │
+├─────────┼─────────┼──────────┼────────┼──────────────┼───────────────┼───────────────┤
+│ 0       │ 4       │ 6        │ 1      │ '2027-03-29' │ '09:00-10:00' │ '09:00-10:00' │
+└─────────┴─────────┴──────────┴────────┴──────────────┴───────────────┴───────────────┘
+1 overlapping pair(s)
+
+=== 3. Thử đổi thứ tự (lặp trước, lẻ sau) ===
+Reverse Step 1 (weekly from 03/05): 201 {
+  ok: true,
+  createdCount: 4,
+  seriesId: 'be9e716e-e0f6-4cc8-affc-fb088e87bca2',
+  dates: [ '2027-05-03', '2027-05-10', '2027-05-17', '2027-05-24' ]
+}
+Reverse Step 2 (single 10/05): 409 { error: 'Phòng đã có người đặt trong giờ này' }
