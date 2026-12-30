@@ -215,6 +215,66 @@ describe('Booking API', () => {
     assert.equal(created.body.createdCount, 3);
   });
 
+  it('detects conflicts on later weeks of a weekly recurring booking and skips them only when confirmed', async () => {
+    const singleRes = await api('/api/bookings', {
+      method: 'POST',
+      body: JSON.stringify({
+        roomId: 1,
+        owner: 'Minh',
+        title: 'Lịch lẻ tuần 2',
+        date: '2031-02-10',
+        startTime: '09:00',
+        endTime: '10:00',
+      }),
+    });
+    assert.equal(singleRes.status, 201);
+
+    const recurringAttempt = await api('/api/bookings', {
+      method: 'POST',
+      body: JSON.stringify({
+        roomId: 1,
+        owner: 'Hà',
+        title: 'Lịch lặp tuần',
+        date: '2031-02-03',
+        startTime: '09:00',
+        endTime: '10:00',
+        repeatWeekly: true,
+        weeks: 4,
+        skipConflicts: false,
+      }),
+    });
+    assert.equal(recurringAttempt.status, 409);
+    assert.equal(recurringAttempt.body.partialConflict, true);
+    assert.deepEqual(recurringAttempt.body.conflictDates, ['2031-02-10']);
+    assert.deepEqual(recurringAttempt.body.availableDates, [
+      '2031-02-03',
+      '2031-02-17',
+      '2031-02-24',
+    ]);
+
+    const recurringConfirmed = await api('/api/bookings', {
+      method: 'POST',
+      body: JSON.stringify({
+        roomId: 1,
+        owner: 'Hà',
+        title: 'Lịch lặp tuần',
+        date: '2031-02-03',
+        startTime: '09:00',
+        endTime: '10:00',
+        repeatWeekly: true,
+        weeks: 4,
+        skipConflicts: true,
+      }),
+    });
+    assert.equal(recurringConfirmed.status, 201);
+    assert.equal(recurringConfirmed.body.createdCount, 3);
+    assert.deepEqual(recurringConfirmed.body.dates, [
+      '2031-02-03',
+      '2031-02-17',
+      '2031-02-24',
+    ]);
+  });
+
   it('cancels a booking by status and frees the slot for re-booking', async () => {
     const createRes = await api('/api/bookings', {
       method: 'POST',
